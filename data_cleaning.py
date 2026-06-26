@@ -28,30 +28,30 @@ def clean_data(input_file, output_file):
     df['admin1'] = df['admin1'].str.strip().str.title()
     df['admin2'] = df['admin2'].str.strip().str.title()
     
-    # 4. Calculate a derived column: 'Month_Year'
+    # 4. Calculate  'Month_Year'
     df['Month_Year'] = df['event_date'].dt.to_period('M')
 
-    # Ensure no rows were dropped during datetime conversion if event_date was corrupted
+    # TO make Sure that no rows were dropped during datetime conversion if event_date was corrupted
     df = df.dropna(subset=['event_date'])
     logging.info(f"Dataset has {len(df)} records after cleaning.")
 
-    # Aggregation & Analysis Matrix
-    logging.info("--- Aggregation & Analysis Matrix ---")
+    # Aggregation & Analysis 
+    logging.info("--- Aggregation & Analysis ---")
 
-    # Group by State -> Total Incidents & Fatalities
+    # Group by State :  Total Incidents & Fatalities
     state_agg = df.groupby('admin1').agg(
         Total_Incidents=('data_id', 'count'),
         Total_Fatalities=('fatalities', 'sum')
     ).sort_values(by='Total_Incidents', ascending=False)
     logging.info("\nTop 5 States by Incidents:\n" + state_agg.head(5).to_string())
 
-    # Group by Month -> Chronological Timeline Trends
+    # Group by Month : Chronological Timeline Trends
     month_agg = df.groupby('Month_Year').agg(
         Total_Incidents=('data_id', 'count')
     ).sort_index()
     logging.info("\nChronological Timeline Trends (First 5 Months):\n" + month_agg.head(5).to_string())
 
-    # Group by Event Type -> Calculate Casualty-to-Incident Ratio
+    # Group by Event Type : Calculate Casualty-to-Incident Ratio
     event_agg = df.groupby('event_type').agg(
         Total_Incidents=('data_id', 'count'),
         Total_Fatalities=('fatalities', 'sum')
